@@ -65,8 +65,10 @@ async function supabaseStore(url, key) {
 }
 
 export async function createStore() {
-  const url = import.meta.env.VITE_SUPABASE_URL;
-  const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+  // trim(): values pasted into hosting dashboards or piped in from a shell often carry a
+  // trailing newline, which silently breaks the connection.
+  const url = import.meta.env.VITE_SUPABASE_URL?.trim();
+  const key = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
   if (url && key) {
     try {
       return await supabaseStore(url, key);
