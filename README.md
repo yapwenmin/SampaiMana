@@ -10,6 +10,7 @@ Entry for the ATOX Hackathon, Climate Resilience track. The full plan is in the 
 
 | PRD feature | Status | Where |
 |---|---|---|
+| Landing page (sample-data notice, how it works, EN/BM) | Done | `app/src/components/Landing.jsx`, `app/src/landing.css` |
 | House set-up (pin, steps, last flood height) | Done | `app/src/components/HouseSetup.jsx` |
 | Depth and time forecast as a range with confidence | Done | `model/sampaimana/model.py`, `app/src/components/ForecastCard.jsx` |
 | One-tap neighbour report | Done (no photo yet) | `app/src/components/ReportPanel.jsx` (big buttons on phones) |
@@ -20,7 +21,17 @@ Entry for the ATOX Hackathon, Climate Resilience track. The full plan is in the 
 | JKKK view | Done | `app/src/components/StreetList.jsx` |
 | Relief centre pointer | Done (in "leave now" actions) | `app/src/lib/text.js` |
 | Proof panel (backtest vs simple rule) | Done | `app/src/components/ProofPanel.jsx` |
-| Not built yet | Live JPS reading, AI photo check, camera water line, FABDEM bathtub map, family watch as a second house, other languages, Capacitor Android build, 3D house view | |
+
+### Not built yet
+
+- Live JPS water-level reading
+- AI photo check
+- Camera water line
+- FABDEM bathtub flood map
+- Family watch as a second house
+- Other languages
+- Capacitor Android build
+- 3D house view
 
 ## How it works
 
@@ -33,7 +44,9 @@ Entry for the ATOX Hackathon, Climate Resilience track. The full plan is in the 
 
 ## Run it
 
-**Model** (Python 3.11 to 3.13):
+### Model (Python 3.11 to 3.13)
+
+**Windows (PowerShell or Command Prompt):**
 
 ```sh
 cd model
@@ -44,22 +57,59 @@ py -3.13 -m venv .venv
 .venv\Scripts\python -m unittest discover -s tests
 ```
 
-**App:**
+**macOS and Linux:**
+
+```sh
+cd model
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python backtest.py     # leave-one-flood-out test -> results/backtest.md (~2-3 min)
+.venv/bin/python export.py       # writes app/public/data/replay.json for the app
+.venv/bin/python -m unittest discover -s tests
+```
+
+### App
+
+Run these from `app/` on any operating system:
 
 ```sh
 cd app
 npm install
-npm run dev        # http://localhost:5173 (one link: phones get the resident layout)
+npm run dev        # http://localhost:5173
 npm test
 npm run build
 ```
 
+`npm run dev` already listens on your local network, so you can open the same address on a phone on the same wifi. Phones get the resident layout (my house, big report buttons, map). Big screens get the full booth dashboard.
+
+### Links that control the layout
+
+- `/` shows the landing page first. Tap **Open the dashboard** to continue.
+- `/?app=1` skips the landing page and opens the dashboard.
+- `/?role=lapor` skips the landing page and opens the phone layout. Old QR codes use this link.
+
 ## Booth set-up
 
-- **Offline (no setup):** reports sync between tabs of the same browser. Open the app in one tab and use the Report tab in another, or narrow a window to see the phone layout.
-- **Judges' own phones:** create a Supabase project, run `supabase/schema.sql`, put the URL and anon key in `app/.env.local` (see `app/.env.example`), and deploy to Vercel. Make a QR code of the app link (live: https://sampaimana.vercel.app). The same link shows the full dashboard on a big screen and the resident layout (my house, big report buttons, map) on a phone. Old `?role=lapor` links still open the phone layout.
-- **Telegram alert to a second judge:** create a bot with @BotFather and add it to a demo group. Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in Vercel and `VITE_TELEGRAM_ENABLED=1`. The dashboard then sends the Malay alert to that group whenever the house's alert level goes up.
+### Offline (no setup)
+
+- Reports sync between tabs of the same browser.
+- Open the app in one tab and use the Report tab in another, or narrow a window to see the phone layout.
 - The map tiles need internet. If the booth wifi fails, the forecast, replay and alerts still work, but the map background is blank.
+
+### Live (judges' own phones)
+
+1. Create a Supabase project and run `supabase/schema.sql`.
+2. Copy `app/.env.example` to `app/.env.local` and put in the Supabase URL and anon key.
+3. Deploy the `app` folder to Vercel.
+4. Make a QR code of the app link. The live app is at https://sampaimana.vercel.app.
+
+### Telegram alert to a second judge (optional)
+
+1. Create a bot with @BotFather and add it to a demo group.
+2. In Vercel, set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
+3. Set `VITE_TELEGRAM_ENABLED=1` in your environment.
+
+The dashboard then sends the Malay alert to that group whenever the house's alert level goes up.
 
 ## Current backtest (sample data, not for the pitch)
 
@@ -75,5 +125,8 @@ model/            Python: sample data, range model, neighbour update, backtest, 
 app/              React + Vite + Leaflet app (deploy the app folder to Vercel)
   api/alert.js    Telegram alert function
   public/data/    replay.json written by model/export.py
+  src/Root.jsx    chooses landing page or dashboard
+  src/components/Landing.jsx   landing page
+  src/landing.css              landing page styles
 supabase/         reports table for multi-phone demos
 ```
