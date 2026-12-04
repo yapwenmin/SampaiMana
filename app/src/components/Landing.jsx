@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import Carousel from './Carousel.jsx';
 import '../landing.css';
 
 // NEW TEXT: all copy below is new and needs review before the pitch.
@@ -12,6 +14,14 @@ const COPY = {
     sample:
       'Demo only. Every place, gauge, street and flood depth shown is sample data made up for this demo. Do not use it to make decisions.',
     cta: 'Open the dashboard',
+    carouselRegion: 'Screenshots of the app',
+    carouselLabels: {
+      prev: 'Previous slide',
+      next: 'Next slide',
+      dots: 'Choose slide',
+      goTo: 'Go to slide',
+      placeholder: 'Screenshot placeholder',
+    },
     howTitle: 'How it works',
     steps: [
       ['River gauge', 'The current river level and how fast it is rising.'],
@@ -19,8 +29,7 @@ const COPY = {
       ['Neighbour reports', 'One-tap reports from upstream neighbours. Counted when several agree.'],
       ['Official warning', 'The official warning level is always shown next to the estimate.'],
     ],
-    footerNote:
-      'Not an official flood warning. Always follow JPS and local authority alerts.',
+    footerNote: 'Not an official flood warning. Always follow JPS and local authority alerts.',
     live: 'Live app',
     repo: 'Source code',
   },
@@ -32,6 +41,14 @@ const COPY = {
     sample:
       'Demo sahaja. Semua tempat, stesen, jalan dan kedalaman banjir yang dipaparkan ialah data contoh. Jangan gunakannya untuk membuat keputusan.',
     cta: 'Buka papan pemuka',
+    carouselRegion: 'Tangkapan skrin aplikasi',
+    carouselLabels: {
+      prev: 'Slaid sebelumnya',
+      next: 'Slaid seterusnya',
+      dots: 'Pilih slaid',
+      goTo: 'Pergi ke slaid',
+      placeholder: 'Tempat tangkapan skrin',
+    },
     howTitle: 'Cara ia berfungsi',
     steps: [
       ['Stesen sungai', 'Paras sungai semasa dan kadar kenaikannya.'],
@@ -45,9 +62,43 @@ const COPY = {
   },
 };
 
+// NEW TEXT: slide titles and captions. Screenshots go in app/public/landing/.
+const SLIDES = [
+  {
+    src: '/landing/slide-1.webp',
+    title: { en: 'House forecast', ms: 'Ramalan rumah' },
+    caption: {
+      en: 'Depth and time at your house, as a range with a confidence level.',
+      ms: 'Kedalaman dan masa di rumah anda, sebagai julat dengan tahap keyakinan.',
+    },
+  },
+  {
+    src: '/landing/slide-2.webp',
+    title: { en: 'Flood map', ms: 'Peta banjir' },
+    caption: {
+      en: 'Each street coloured by the expected flood level.',
+      ms: 'Setiap jalan diwarnakan mengikut paras banjir yang dijangka.',
+    },
+  },
+  {
+    src: '/landing/slide-3.webp',
+    title: { en: 'Neighbour reports', ms: 'Laporan jiran' },
+    caption: {
+      en: 'One tap from upstream neighbours updates the forecast downstream.',
+      ms: 'Satu ketukan daripada jiran di hulu mengemas kini ramalan di hilir.',
+    },
+  },
+];
+
 export default function Landing({ onStart }) {
   const [lang, setLang] = useState('en');
+  const reduce = useReducedMotion();
   const t = COPY[lang];
+
+  // Entrance and scroll reveals. With reduced motion, content shows at once.
+  const fadeUp = reduce
+    ? {}
+    : { initial: { opacity: 0, y: 16 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.2 } };
 
   return (
     <div className="lp">
@@ -65,18 +116,28 @@ export default function Landing({ onStart }) {
 
       <main>
         <section className="lp-hero">
-          <p className="lp-eyebrow">{t.eyebrow}</p>
-          <h1>{t.title}</h1>
-          <p className="lp-lede">{t.lede}</p>
-          <div className="lp-notice" role="note">
+          <motion.p className="lp-eyebrow" {...fadeUp}>
+            {t.eyebrow}
+          </motion.p>
+          <motion.h1 {...fadeUp} transition={{ duration: 0.6, ease: 'easeOut' }}>
+            {t.title}
+          </motion.h1>
+          <motion.p className="lp-lede" {...fadeUp}>
+            {t.lede}
+          </motion.p>
+          <motion.div className="lp-notice" role="note" {...fadeUp}>
             {t.sample}
-          </div>
-          <button type="button" className="lp-cta" onClick={onStart}>
+          </motion.div>
+          <motion.button type="button" className="lp-cta" onClick={onStart} {...fadeUp}>
             {t.cta}
-          </button>
+          </motion.button>
         </section>
 
-        <section className="lp-steps" aria-labelledby="lp-how">
+        <motion.div className="lp-carousel" {...fadeUp}>
+          <Carousel slides={SLIDES} lang={lang} labels={{ region: t.carouselRegion, ...t.carouselLabels }} />
+        </motion.div>
+
+        <motion.section className="lp-steps" aria-labelledby="lp-how" {...fadeUp}>
           <h2 id="lp-how">{t.howTitle}</h2>
           <ol>
             {t.steps.map(([title, text]) => (
@@ -86,7 +147,7 @@ export default function Landing({ onStart }) {
               </li>
             ))}
           </ol>
-        </section>
+        </motion.section>
       </main>
 
       <footer className="lp-footer">
