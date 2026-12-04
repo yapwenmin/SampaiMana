@@ -1,0 +1,170 @@
+/* Carousel styles. Scoped under .cs so they don't affect the dashboard. */
+
+.cs {
+  --cs-ink: #0b1620;
+  --cs-water: #2ec4d6;
+  --cs-line: #d9e2e8;
+  --cs-muted: #5b6b78;
+
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.cs-viewport {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--cs-ink);
+  box-shadow: 0 18px 40px rgba(11, 22, 32, 0.18);
+  aspect-ratio: 16 / 10;
+}
+
+.cs-slide {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+
+.cs-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cs-slide figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  gap: 4px;
+  padding: 40px 24px 20px;
+  color: #fff;
+  background: linear-gradient(180deg, transparent, rgba(11, 22, 32, 0.85));
+}
+
+.cs-slide figcaption strong {
+  font-size: 1.15rem;
+}
+
+.cs-slide figcaption span {
+  font-size: 0.95rem;
+  color: #d4dee6;
+}
+
+/* Placeholder shown until real screenshots are added to public/landing/. */
+.cs-placeholder {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  text-align: center;
+  color: #d4dee6;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(46, 196, 214, 0.35), transparent 55%),
+    linear-gradient(160deg, #13293a, #0b1620);
+  padding: 24px;
+}
+
+.cs-placeholder span {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cs-placeholder strong {
+  font-size: 1.4rem;
+  color: #fff;
+}
+
+.cs-progress-track {
+  height: 3px;
+  margin: 16px 0 0;
+  border-radius: 3px;
+  background: var(--cs-line);
+  overflow: hidden;
+}
+
+.cs-progress {
+  height: 100%;
+  background: var(--cs-water);
+  transform-origin: left;
+  animation-name: cs-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes cs-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.cs-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.cs-arrow {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--cs-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--cs-ink);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.cs-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.cs-dot {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+}
+
+.cs-dot::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: #aab8c2;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.cs-dot.on::before {
+  background: var(--cs-water);
+  transform: scale(1.3);
+}
+
+.cs button:focus-visible {
+  outline: 3px solid #f2b441;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
