@@ -1,0 +1,113 @@
+/*
+ * Component polish for HouseSetup, ReportPanel and ForecastCard.
+ * CSS only. Loaded after dashboard-premium.css in main.jsx.
+ */
+
+/* House set-up form */
+.setup h3 {
+  margin-bottom: 12px;
+}
+.setup > button {
+  width: 100%;
+  margin-bottom: 12px;
+}
+.setup label,
+.setup > div {
+  display: block;
+  margin: 14px 0;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+.setup label input:not([type='range']),
+.setup select {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+.setup input[type='range'] {
+  accent-color: var(--brand-2);
+  min-height: 44px;
+}
+.setup .row strong {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.setup > button:last-child {
+  width: 100%;
+  min-height: 48px;
+  font-weight: 700;
+  background: var(--brand-2);
+  color: var(--ink);
+}
+
+/* Chips: bigger touch targets for the last flood height */
+.chips {
+  gap: 8px;
+}
+.chips .chip {
+  min-height: 44px;
+  padding: 8px 14px;
+}
+
+/* Neighbour report panel */
+.report h3 {
+  margin-bottom: 12px;
+}
+.report .row select {
+  flex: 1;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+.report .row > button {
+  min-height: 44px;
+  white-space: nowrap;
+}
+.report-buttons {
+  gap: 10px;
+}
+.report-buttons button {
+  min-height: 84px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.report-buttons .icon {
+  font-size: 1.8rem;
+}
+
+/* Forecast card details */
+.forecast-head {
+  align-items: center;
+  margin-bottom: 4px;
+}
+.forecast h2 {
+  margin: 8px 0 2px;
+}
+.forecast .big strong {
+  color: var(--brand);
+  font-weight: 800;
+}
+.forecast .note {
+  margin: 10px 0 0;
+  background: #fff7e6;
+  border-left-color: #f2b441;
+  border-radius: 10px;
+}
+.forecast .actions {
+  margin: 12px 0;
+  padding: 12px 12px 12px 30px;
+  border-radius: 12px;
+  background: #f5f9fa;
+}
+.forecast .actions li {
+  margin: 6px 0;
+}
+.forecast > .muted.small {
+  margin: 8px 0 0;
+}
