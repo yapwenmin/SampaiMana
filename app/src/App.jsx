@@ -19,7 +19,22 @@ const SPEEDS = [
   { ms: 300, label: '5×' },
 ];
 
-const role = new URLSearchParams(location.search).get('role'); // 'lapor' = reporter phone only
+// One link for everyone. Phones get a resident layout (my house, report buttons, map);
+// big screens get the full booth dashboard. ?role=lapor (old QR codes) forces the phone layout.
+const forcePhone = new URLSearchParams(location.search).get('role') === 'lapor';
+const PHONE_QUERY = '(max-width: 760px)';
+
+function useIsPhone() {
+  const [phone, setPhone] = useState(() => forcePhone || window.matchMedia(PHONE_QUERY).matches);
+  useEffect(() => {
+    if (forcePhone) return undefined;
+    const mq = window.matchMedia(PHONE_QUERY);
+    const on = () => setPhone(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return phone;
+}
 
 function loadHouse(meta) {
   try {
@@ -47,7 +62,6 @@ export default function App() {
 
   if (error) return <div className="center">Tidak dapat memuatkan data: {error}</div>;
   if (!data || !store) return <div className="center">Memuatkan…</div>;
-  if (role === 'lapor') return <ReporterView data={data} store={store} lang={lang} setLang={setLang} />;
   return <Dashboard data={data} store={store} lang={lang} setLang={setLang} />;
 }
 
@@ -79,26 +93,9 @@ function SampleBanner({ meta, lang }) {
   );
 }
 
-function ReporterView({ data, store, lang, setLang }) {
-  const add = (r) => store.add({ ...r, source: 'judge' });
-  return (
-    <div className="app reporter">
-      <Header lang={lang} setLang={setLang} />
-      <SampleBanner meta={data.meta} lang={lang} />
-      <ReportPanel meta={data.meta} onReport={add} lang={lang} big />
-      {store.mode === 'local' && (
-        <p className="note">
-          {lang === 'en'
-            ? 'Offline mode: reports reach other tabs in this browser only. Set up Supabase to send from another phone.'
-            : 'Mod luar talian: laporan hanya sampai ke tab lain dalam pelayar ini. Sediakan Supabase untuk hantar dari telefon lain.'}
-        </p>
-      )}
-    </div>
-  );
-}
-
 function Dashboard({ data, store, lang, setLang }) {
   const { meta, steps } = data;
+  const phone = useIsPhone();
   const [idx, setIdx] = useState(() => Math.max(0, steps.findIndex((s) => s.official !== 'normal') - 2));
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(SPEEDS[0].ms);
@@ -192,11 +189,67 @@ function Dashboard({ data, store, lang, setLang }) {
     },
     [house],
   );
-  const addReport = (r) => store.add({ ...r, source: 'resident' });
-  const reporterUrl = `${location.origin}${location.pathname}?role=lapor`;
+  const addReport = (r) => store.add({ ...r, source: phone ? 'judge' : 'resident' });
+  const appUrl = `${location.origin}${location.pathname}`;
+
+  const map = (
+    <div className="map-col">
+      <FloodMap
+        meta={meta}
+        spotForecasts={spotForecasts}
+        reports={active}
+        house={house}
+        pickMode={pickMode}
+        onPick={onPick}
+        lang={lang}
+      />
+      <Legend meta={meta} lang={lang} />
+    </div>
+  );
+  const forecast = <ForecastCard f={hf} level={level} step={step} meta={meta} house={house} lang={lang} />;
+  const tabs = [
+    ['rumah', lang === 'en' ? 'House' : 'Rumah'],
+    ...(phone ? [] : [['lapor', lang === 'en' ? 'Report' : 'Lapor']]),
+    ['jkkk', 'JKKK'],
+    ['bukti', lang === 'en' ? 'Proof' : 'Bukti'],
+  ];
+  // The Report tab doesn't exist on phones (the buttons are always shown there).
+  useEffect(() => {
+    if (phone && tab === 'lapor') setTab('rumah');
+  }, [phone, tab]);
+
+  const tabPanel = (
+    <>
+      <nav className="tabs">
+        {tabs.map(([k, label]) => (
+          <button type="button" key={k} className={tab === k ? 'tab on' : 'tab'} onClick={() => setTab(k)}>
+            {label}
+          </button>
+        ))}
+      </nav>
+      {tab === 'rumah' && (
+        <HouseSetup house={house} meta={meta} pickMode={pickMode} setPickMode={setPickMode} onSave={saveHouse} lang={lang} />
+      )}
+      {tab === 'lapor' && !phone && (
+        <>
+          <ReportPanel meta={meta} onReport={addReport} lang={lang} />
+          <p className="muted small">
+            {lang === 'en'
+              ? 'Judges can open the same link on their phone; it shows big report buttons there: '
+              : 'Juri boleh buka pautan yang sama di telefon; butang lapor besar akan dipaparkan: '}
+            <a href={appUrl} target="_blank" rel="noreferrer">
+              {appUrl}
+            </a>
+          </p>
+        </>
+      )}
+      {tab === 'jkkk' && <StreetList meta={meta} spotForecasts={spotForecasts} reports={active} lang={lang} />}
+      {tab === 'bukti' && <ProofPanel meta={meta} step={step} spotForecasts={spotForecasts} lang={lang} />}
+    </>
+  );
 
   return (
-    <div className="app">
+    <div className={phone ? 'app phone' : 'app'}>
       <Header lang={lang} setLang={setLang}>
         <span className="muted small">
           {store.mode === 'supabase' ? '● live' : lang === 'en' ? '○ offline' : '○ luar talian'}
@@ -216,69 +269,42 @@ function Dashboard({ data, store, lang, setLang }) {
             <span className={`official official-${step.official}`}>{OFFICIAL_TEXT[step.official][lang]}</span>
           </span>
         </div>
-        <div className="row">
-          {SPEEDS.map((s) => (
-            <button type="button" key={s.ms} className={speed === s.ms ? 'chip on' : 'chip'} onClick={() => setSpeed(s.ms)}>
-              {s.label}
-            </button>
-          ))}
-          <label className="small">
-            <input type="checkbox" checked={useNight} onChange={(e) => setUseNight(e.target.checked)} />{' '}
-            {lang === 'en' ? 'reports from that night' : 'laporan malam itu'}
-          </label>
-          {live.length > 0 && (
-            <button type="button" className="chip" onClick={() => setLive([])}>
-              {lang === 'en' ? `clear ${live.length} live` : `padam ${live.length} langsung`}
-            </button>
-          )}
-        </div>
-      </section>
-
-      <main className="layout">
-        <div className="map-col">
-          <FloodMap
-            meta={meta}
-            spotForecasts={spotForecasts}
-            reports={active}
-            house={house}
-            pickMode={pickMode}
-            onPick={onPick}
-            lang={lang}
-          />
-          <Legend meta={meta} lang={lang} />
-        </div>
-        <div className="side-col">
-          <ForecastCard f={hf} level={level} step={step} meta={meta} house={house} lang={lang} />
-          <nav className="tabs">
-            {[
-              ['rumah', lang === 'en' ? 'House' : 'Rumah'],
-              ['lapor', lang === 'en' ? 'Report' : 'Lapor'],
-              ['jkkk', 'JKKK'],
-              ['bukti', lang === 'en' ? 'Proof' : 'Bukti'],
-            ].map(([k, label]) => (
-              <button type="button" key={k} className={tab === k ? 'tab on' : 'tab'} onClick={() => setTab(k)}>
-                {label}
+        {!phone && (
+          <div className="row">
+            {SPEEDS.map((s) => (
+              <button type="button" key={s.ms} className={speed === s.ms ? 'chip on' : 'chip'} onClick={() => setSpeed(s.ms)}>
+                {s.label}
               </button>
             ))}
-          </nav>
-          {tab === 'rumah' && (
-            <HouseSetup house={house} meta={meta} pickMode={pickMode} setPickMode={setPickMode} onSave={saveHouse} lang={lang} />
-          )}
-          {tab === 'lapor' && (
-            <>
-              <ReportPanel meta={meta} onReport={addReport} lang={lang} />
-              <p className="muted small">
-                {lang === 'en' ? 'Judges can report from their phone: ' : 'Juri boleh lapor dari telefon: '}
-                <a href={reporterUrl} target="_blank" rel="noreferrer">
-                  {reporterUrl}
-                </a>
-              </p>
-            </>
-          )}
-          {tab === 'jkkk' && <StreetList meta={meta} spotForecasts={spotForecasts} reports={active} lang={lang} />}
-          {tab === 'bukti' && <ProofPanel meta={meta} step={step} spotForecasts={spotForecasts} lang={lang} />}
-        </div>
-      </main>
+            <label className="small">
+              <input type="checkbox" checked={useNight} onChange={(e) => setUseNight(e.target.checked)} />{' '}
+              {lang === 'en' ? 'reports from that night' : 'laporan malam itu'}
+            </label>
+            {live.length > 0 && (
+              <button type="button" className="chip" onClick={() => setLive([])}>
+                {lang === 'en' ? `clear ${live.length} live` : `padam ${live.length} langsung`}
+              </button>
+            )}
+          </div>
+        )}
+      </section>
+
+      {phone ? (
+        <main>
+          {forecast}
+          <ReportPanel meta={meta} onReport={addReport} lang={lang} big />
+          {map}
+          {tabPanel}
+        </main>
+      ) : (
+        <main className="layout">
+          {map}
+          <div className="side-col">
+            {forecast}
+            {tabPanel}
+          </div>
+        </main>
+      )}
 
       <div className="toasts">
         {toasts.map((t) => (
