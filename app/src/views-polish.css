@@ -1,0 +1,129 @@
+/*
+ * Map, pins, JKKK street table and proof panel polish.
+ * CSS only. Loaded after components-polish.css in main.jsx.
+ */
+
+/* Map container */
+.leaflet-container {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  border-radius: 14px;
+}
+.map {
+  border-radius: 14px;
+  overflow: hidden;
+}
+.map.picking {
+  outline: 3px solid #f2b441;
+  outline-offset: 2px;
+}
+.leaflet-control-attribution {
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.85) !important;
+}
+
+/* Emoji pins (FloodMap sets className "pin pin-*"): no white box, soft shadow */
+.pin {
+  background: transparent;
+  border: 0;
+  filter: drop-shadow(0 2px 4px rgba(11, 22, 32, 0.35));
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+.pin-house {
+  font-size: 22px;
+}
+.pin-centre {
+  font-size: 19px;
+}
+.pin-report {
+  font-size: 16px;
+}
+
+/* Map tooltips */
+.leaflet-tooltip {
+  border: 0;
+  border-radius: 10px;
+  padding: 6px 10px;
+  box-shadow: 0 6px 18px rgba(11, 22, 32, 0.2);
+  color: var(--ink);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+/* Legend */
+.legend {
+  gap: 10px 16px;
+  align-items: center;
+}
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+}
+.legend .dot {
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
+}
+
+/* JKKK street table and proof table */
+.streets {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.streets thead th {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: #f5f9fa;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 6px;
+}
+.streets tbody td {
+  padding: 10px 6px;
+  border-bottom: 1px solid #edf2f5;
+  font-variant-numeric: tabular-nums;
+}
+.streets tbody tr:last-child td {
+  border-bottom: 0;
+}
+.streets tbody tr:hover td {
+  background: #f8fbfc;
+}
+.streets .dot {
+  margin-right: 8px;
+}
+
+.proof h4 {
+  margin: 18px 0 8px;
+  font-size: 0.95rem;
+  color: var(--brand);
+}
+.proof .note {
+  margin-bottom: 12px;
+}
+
+/* Phones: tighter tables so they fit without sideways scrolling */
+@media (max-width: 760px) {
+  .streets {
+    font-size: 0.82rem;
+  }
+  .streets thead th,
+  .streets tbody td {
+    padding: 8px 4px;
+  }
+  .leaflet-tooltip {
+    font-size: 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaflet-container,
+  .leaflet-marker-icon,
+  .leaflet-tile {
+    transition: none !important;
+  }
+}

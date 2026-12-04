@@ -1,0 +1,247 @@
+/*
+ * Premium dashboard layer. Loaded after styles.css in main.jsx.
+ * CSS only: no component, lib or physics code is changed. Flood level colours
+ * (pantau / bersedia / pindah) keep their meaning.
+ */
+
+:root {
+  --ink: #0b1620;
+  --muted: #5b6b78;
+  --bg: #eef3f5;
+  --card: #ffffff;
+  --line: #d9e2e8;
+  --brand: #13293a;
+  --brand-2: #14a3b8;
+  --shadow: 0 1px 2px rgba(11, 22, 32, 0.06), 0 8px 24px rgba(11, 22, 32, 0.06);
+  --radius: 14px;
+}
+
+body {
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(20, 163, 184, 0.10), transparent 60%),
+    var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Numbers never jump while they update. */
+.clock,
+.forecast .big,
+.streets td,
+.replay .clock strong,
+.muted.small strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Header */
+.top {
+  padding: 14px 18px;
+  margin-bottom: 12px;
+  border-radius: var(--radius);
+  color: #fff;
+  background: linear-gradient(135deg, var(--brand), #1d3f52);
+  box-shadow: var(--shadow);
+}
+.top h1 {
+  color: #fff;
+  font-size: 1.45rem;
+  letter-spacing: -0.01em;
+}
+.tagline {
+  color: #b9cdd6;
+}
+.top .muted {
+  color: #b9cdd6;
+}
+.top button.secondary {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Sample-data banner: calmer, still clearly visible */
+.banner {
+  background: #fff7e6;
+  border: 1px solid #f2c46d;
+  color: #5a3d00;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+/* Cards */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.card h3 {
+  font-size: 1rem;
+  letter-spacing: -0.005em;
+}
+
+/* Replay bar */
+.replay {
+  padding: 14px 16px;
+}
+.replay > button:first-child {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  background: var(--brand-2);
+  color: var(--ink);
+  font-weight: 700;
+}
+.replay input[type='range'] {
+  accent-color: var(--brand-2);
+}
+.clock strong {
+  font-size: 1.05rem;
+}
+
+/* Buttons and chips */
+button {
+  border-radius: 10px;
+  min-height: 40px;
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+button:hover {
+  filter: brightness(1.08);
+}
+button:active {
+  transform: translateY(1px);
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid #f2b441;
+  outline-offset: 2px;
+}
+button.secondary {
+  background: #e6edf1;
+  color: var(--ink);
+}
+.chip {
+  border-radius: 999px;
+  min-height: 36px;
+  background: #e6edf1;
+}
+.chip.on {
+  background: var(--brand);
+  color: #fff;
+}
+
+/* Tabs */
+.tabs {
+  background: #e6edf1;
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
+.tab {
+  background: transparent;
+  color: var(--muted);
+  border-radius: 9px;
+  min-height: 40px;
+}
+.tab.on {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(11, 22, 32, 0.12);
+}
+
+/* Forecast card */
+.forecast {
+  border-left: 6px solid var(--pantau);
+  padding-left: 18px;
+}
+.forecast h2 {
+  font-size: 1.05rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.forecast .big {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.level-badge {
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+}
+.forecast.level-pindah {
+  background: #fff7f7;
+}
+.actions {
+  padding-left: 20px;
+}
+.actions li {
+  line-height: 1.5;
+}
+
+/* Report buttons */
+.report-buttons button {
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.report-buttons button:hover {
+  border-color: var(--brand-2);
+}
+.report-big .report-buttons button {
+  min-height: 96px;
+}
+
+/* Map and legend */
+.map {
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.legend {
+  padding: 8px 2px 0;
+  color: var(--muted);
+}
+
+/* Street table */
+.streets th {
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.streets .ok {
+  color: #1b7f3b;
+  font-weight: 600;
+}
+.streets .miss {
+  color: #c1121f;
+  font-weight: 600;
+}
+
+/* Alert toasts */
+.toast {
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(11, 22, 32, 0.22);
+  border-left-width: 6px;
+}
+
+/* Phone layout keeps its single-column rhythm */
+.phone .card {
+  padding: 14px;
+}
+
+/* Reduced motion: no pulsing, no lifts, no hover transitions */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
