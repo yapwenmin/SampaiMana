@@ -13,7 +13,7 @@
   overflow: hidden;
 }
 .map.picking {
-  outline: 3px solid var(--color-live, #f2b441);
+  outline: 3px solid #f2b441;
   outline-offset: 2px;
 }
 .leaflet-control-attribution {
@@ -21,13 +21,14 @@
   background: rgba(255, 255, 255, 0.85) !important;
 }
 
-/* Emoji pins: no white default box, soft shadow */
-.leaflet-div-icon.pin {
+/* Emoji pins (FloodMap sets className "pin pin-*"): no white box, soft shadow */
+.pin {
   background: transparent;
   border: 0;
   filter: drop-shadow(0 2px 4px rgba(11, 22, 32, 0.35));
   display: grid;
   place-items: center;
+  line-height: 1;
 }
 .pin-house {
   font-size: 22px;
@@ -48,9 +49,6 @@
   color: var(--ink);
   font-size: 0.85rem;
   line-height: 1.35;
-}
-.leaflet-tooltip-top::before {
-  border-top-color: #fff;
 }
 
 /* Legend */
@@ -108,7 +106,7 @@
   margin-bottom: 12px;
 }
 
-/* Phones: tables fit without horizontal scrolling on the smallest screens */
+/* Phones: tighter tables so they fit without sideways scrolling */
 @media (max-width: 760px) {
   .streets {
     font-size: 0.82rem;
