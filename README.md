@@ -10,7 +10,7 @@ Entry for the ATOX Hackathon, Climate Resilience track. The full plan is in the 
 
 | PRD feature | Status | Where |
 |---|---|---|
-| Landing page (sample-data notice, how it works, EN/BM) | Done | `app/src/components/Landing.jsx`, `app/src/landing.css` |
+| Landing page (sample-data notice, how it works, carousel, EN/BM) | Done | `app/src/components/Landing.jsx`, `app/src/components/Carousel.jsx` |
 | House set-up (pin, steps, last flood height) | Done | `app/src/components/HouseSetup.jsx` |
 | Depth and time forecast as a range with confidence | Done | `model/sampaimana/model.py`, `app/src/components/ForecastCard.jsx` |
 | One-tap neighbour report | Done (no photo yet) | `app/src/components/ReportPanel.jsx` (big buttons on phones) |
@@ -32,6 +32,43 @@ Entry for the ATOX Hackathon, Climate Resilience track. The full plan is in the 
 - Other languages
 - Capacitor Android build
 - 3D house view
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Data["Data (offline)"]
+        R[Sample / pilot data] --> M[model/ Python<br/>range model + neighbour update]
+        M --> E[export.py]
+        E --> J[app/public/data/replay.json]
+    end
+
+    subgraph App["app/ React + Vite (PWA)"]
+        MAIN[main.jsx] --> ROOT[Root.jsx]
+        ROOT -->|first visit| LAND[Landing + Carousel]
+        ROOT -->|Open dashboard, ?app=1, ?role=lapor| DASH[App.jsx dashboard]
+        LAND --> DASH
+        J --> DASH
+        DASH --> COMP[Components<br/>ForecastCard, HouseSetup,<br/>ReportPanel, FloodMap,<br/>StreetList, ProofPanel]
+        COMP --> LIB[lib/ forecast.js, text.js]
+        DASH --> STORE[lib/store.js]
+        DASH --> ALERT[lib/alert.js]
+    end
+
+    STORE -->|reports sync| SB[(Supabase<br/>reports table)]
+    STORE -.->|offline fallback| LOCAL[Same-browser sync]
+    ALERT --> FN[api/alert.js]
+    FN -->|Malay alert| TG[Telegram group]
+    FLOOR[Map tiles] -.->|needs internet| OSM[OpenStreetMap]
+```
+
+**Reading the diagram:**
+
+- The model runs offline. Its output is exported to `replay.json`, which the app loads.
+- The landing page is shown first. Every route into the dashboard goes through `App.jsx`.
+- Reports go to Supabase when it is configured. Otherwise they sync between tabs of the same browser.
+- Telegram alerts go through a serverless function, so the bot token stays out of the browser.
+- The map needs internet for its tiles. Everything else works offline after the first load.
 
 ## How it works
 
@@ -125,8 +162,16 @@ model/            Python: sample data, range model, neighbour update, backtest, 
 app/              React + Vite + Leaflet app (deploy the app folder to Vercel)
   api/alert.js    Telegram alert function
   public/data/    replay.json written by model/export.py
+  public/landing/ landing page screenshots (carousel)
+  src/main.jsx    loads styles in order: styles.css, dashboard-premium.css,
+                  components-polish.css, views-polish.css
   src/Root.jsx    chooses landing page or dashboard
   src/components/Landing.jsx   landing page
+  src/components/Carousel.jsx  screenshot carousel (motion)
   src/landing.css              landing page styles
+  src/landing-carousel.css     carousel styles
+  src/dashboard-premium.css    dashboard shell styles
+  src/components-polish.css    form, report and forecast styles
+  src/views-polish.css         map, pin, legend and table styles
 supabase/         reports table for multi-phone demos
 ```
