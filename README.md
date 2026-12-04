@@ -36,36 +36,36 @@ Entry for the ATOX Hackathon, Climate Resilience track. The full plan is in the 
 ## Architecture
 
 ```mermaid
-flowchart LR
-    subgraph Data["Data (offline)"]
-        R[Sample / pilot data] --> M[model/ Python<br/>range model + neighbour update]
-        M --> E[export.py]
-        E --> J[app/public/data/replay.json]
+flowchart TB
+    subgraph Offline["Offline data pipeline (model/)"]
+        A[Sample or pilot data] --> B[Range model +<br/>neighbour update]
+        B --> C[export.py]
     end
 
-    subgraph App["app/ React + Vite (PWA)"]
-        MAIN[main.jsx] --> ROOT[Root.jsx]
-        ROOT -->|first visit| LAND[Landing + Carousel]
-        ROOT -->|Open dashboard, ?app=1, ?role=lapor| DASH[App.jsx dashboard]
-        LAND --> DASH
-        J --> DASH
-        DASH --> COMP[Components<br/>ForecastCard, HouseSetup,<br/>ReportPanel, FloodMap,<br/>StreetList, ProofPanel]
-        COMP --> LIB[lib/ forecast.js, text.js]
-        DASH --> STORE[lib/store.js]
-        DASH --> ALERT[lib/alert.js]
+    C --> D[(replay.json)]
+
+    subgraph Web["Web app (app/)"]
+        E[Root.jsx] -->|first visit| F[Landing page]
+        E -->|?app=1 or ?role=lapor| G[Dashboard]
+        F -->|Open dashboard| G
+        D --> G
+        G --> H[Components]
+        H --> I[lib: forecast, text]
+        G --> J[lib: store]
+        G --> K[lib: alert]
     end
 
-    STORE -->|reports sync| SB[(Supabase<br/>reports table)]
-    STORE -.->|offline fallback| LOCAL[Same-browser sync]
-    ALERT --> FN[api/alert.js]
-    FN -->|Malay alert| TG[Telegram group]
-    FLOOR[Map tiles] -.->|needs internet| OSM[OpenStreetMap]
+    J -->|reports| L[(Supabase)]
+    J -.->|offline| M[Same-browser sync]
+    K --> N[api/alert.js]
+    N --> O[Telegram group]
+    H -.->|map tiles| P[OpenStreetMap]
 ```
 
 **Reading the diagram:**
 
 - The model runs offline. Its output is exported to `replay.json`, which the app loads.
-- The landing page is shown first. Every route into the dashboard goes through `App.jsx`.
+- The landing page appears first. Every route into the dashboard goes through `App.jsx`.
 - Reports go to Supabase when it is configured. Otherwise they sync between tabs of the same browser.
 - Telegram alerts go through a serverless function, so the bot token stays out of the browser.
 - The map needs internet for its tiles. Everything else works offline after the first load.
