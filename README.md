@@ -12,7 +12,7 @@ Entry for the ATOX Hackathon, Climate Resilience track. The full plan is in the 
 |---|---|---|
 | House set-up (pin, steps, last flood height) | Done | `app/src/components/HouseSetup.jsx` |
 | Depth and time forecast as a range with confidence | Done | `model/sampaimana/model.py`, `app/src/components/ForecastCard.jsx` |
-| One-tap neighbour report | Done (no photo yet) | `app/src/components/ReportPanel.jsx`, `?role=lapor` |
+| One-tap neighbour report | Done (no photo yet) | `app/src/components/ReportPanel.jsx` (big buttons on phones) |
 | Downstream update from reports | Done | `model/sampaimana/neighbour.py` ↔ `app/src/lib/forecast.js` |
 | Malay alert with 3 actions (fixed templates) | Done, in-app + Telegram | `app/src/lib/text.js`, `app/api/alert.js` |
 | Flood map | Done (points per street, no FABDEM layer yet) | `app/src/components/FloodMap.jsx` |
@@ -49,15 +49,15 @@ py -3.13 -m venv .venv
 ```sh
 cd app
 npm install
-npm run dev        # http://localhost:5173 ; reporter phone view: /?role=lapor
+npm run dev        # http://localhost:5173 (one link: phones get the resident layout)
 npm test
 npm run build
 ```
 
 ## Booth set-up
 
-- **Offline (no setup):** reports sync between tabs of the same browser. Open the dashboard in one tab and `?role=lapor` in another.
-- **Judges' own phones:** create a Supabase project, run `supabase/schema.sql`, put the URL and anon key in `app/.env.local` (see `app/.env.example`), and deploy to Vercel. Make a QR code of `https://<your-app>/?role=lapor`.
+- **Offline (no setup):** reports sync between tabs of the same browser. Open the app in one tab and use the Report tab in another, or narrow a window to see the phone layout.
+- **Judges' own phones:** create a Supabase project, run `supabase/schema.sql`, put the URL and anon key in `app/.env.local` (see `app/.env.example`), and deploy to Vercel. Make a QR code of the app link (live: https://sampaimana.vercel.app). The same link shows the full dashboard on a big screen and the resident layout (my house, big report buttons, map) on a phone. Old `?role=lapor` links still open the phone layout.
 - **Telegram alert to a second judge:** create a bot with @BotFather and add it to a demo group. Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in Vercel and `VITE_TELEGRAM_ENABLED=1`. The dashboard then sends the Malay alert to that group whenever the house's alert level goes up.
 - The map tiles need internet. If the booth wifi fails, the forecast, replay and alerts still work, but the map background is blank.
 

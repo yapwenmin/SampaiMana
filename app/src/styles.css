@@ -104,7 +104,15 @@ select, input[type='text'], input:not([type]) {
 .report-buttons button { padding: 14px 8px; font-size: 1.05rem; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .report-buttons .icon { font-size: 1.6rem; }
 .report-big .report-buttons button { padding: 28px 8px; font-size: 1.3rem; }
-.reporter { max-width: 520px; }
+/* Phone layout: my house, report buttons, map, then tabs. */
+.phone { max-width: 560px; padding: 8px; }
+.phone .top h1 { font-size: 1.3rem; }
+.phone .tagline { display: block; margin-left: 0; font-size: 0.85rem; }
+.phone .replay { grid-template-columns: auto 1fr; gap: 10px; padding: 10px; }
+.phone .replay .clock { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+.phone .forecast .big { font-size: 1.2rem; }
+.phone .map { height: 340px; }
+.phone .toasts { left: 8px; right: 8px; max-width: none; }
 
 .streets { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .streets th, .streets td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
