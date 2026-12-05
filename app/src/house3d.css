@@ -1,0 +1,80 @@
+/* 3D house view (components/House3D.jsx). */
+
+
+.h3d { padding: 0; overflow: hidden; }
+.h3d-stage {
+  position: relative;
+  height: 560px;
+  border-radius: 14px 14px 0 0;
+  overflow: hidden;
+  background: #cfdde6;
+  touch-action: none;
+}
+.phone .h3d-stage { height: 420px; }
+.h3d-stage canvas { display: block; }
+.h3d-labels { position: absolute; inset: 0; pointer-events: none; }
+
+.h3d-headline {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: calc(100% - 70px);
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 10px rgba(11, 22, 32, 0.12);
+  pointer-events: none;
+}
+.h3d-headline strong { font-size: 1.1rem; }
+.h3d-reset { position: absolute; top: 10px; right: 10px; z-index: 2; }
+.h3d-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 2;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #13293a;
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Labels drawn into the 3D scene. */
+.h3d-tick {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #0b1620;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.h3d-water {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #ff7a00;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.h3d-tools { padding: 10px 14px 12px; }
+.h3d-tools .chips { margin-top: 0; }
+.file-chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; cursor: pointer; }
+.file-chip.disabled { opacity: 0.5; cursor: default; }
+.h3d-photo { display: flex; gap: 12px; align-items: flex-start; margin: 6px 0 10px; }
+.h3d-photo img { width: 120px; height: 90px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+.h3d-photo p { margin: 0 0 8px; }
+.h3d-photo input { margin-bottom: 8px; }
+.h3d-status { margin: 6px 0; font-weight: 600; }
+.h3d-whatif { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.h3d-whatif input[type='range'] { flex: 1; }

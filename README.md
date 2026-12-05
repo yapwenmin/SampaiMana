@@ -21,6 +21,7 @@ Entry for the ATOX Hackathon, Climate Resilience track. The full plan is in the 
 | JKKK view | Done | `app/src/components/StreetList.jsx` |
 | Relief centre pointer | Done (in "leave now" actions) | `app/src/lib/text.js` |
 | Proof panel (backtest vs simple rule) | Done | `app/src/components/ProofPanel.jsx` |
+| 3D house view with forecast water (Hi3D photo → 3D) | Done | `app/src/components/House3D.jsx`, `app/src/lib/scene3d.js`, `app/api/hi3d.js` |
 
 ### Not built yet
 
@@ -31,7 +32,6 @@ Entry for the ATOX Hackathon, Climate Resilience track. The full plan is in the 
 - Family watch as a second house
 - Other languages
 - Capacitor Android build
-- 3D house view
 
 ## Architecture
 
@@ -124,6 +124,21 @@ npm run build
 - `/` shows the landing page first. Tap **Open the dashboard** to continue.
 - `/?app=1` skips the landing page and opens the dashboard.
 - `/?role=lapor` skips the landing page and opens the phone layout. Old QR codes use this link.
+
+## 3D house view (Hi3D)
+
+Open **My house in 3D** above the map (or `/?app=1&view=3d`). The water sits at the forecast's middle estimate for the house's street. It follows the replay, so pressing ▶ shows the flood rising up the house. The orange sleeve on the post is the low–high range. The tick marks are the same body heights as the forecast bands, measured from the house floor (steps × 17 cm).
+
+- **Sample house:** built in code to real sizes, with the steps from house set-up, a car and a 1.6 m person for scale. Needs no key, and works offline.
+- **Photo of my house → Hi3D:** the photo is shrunk to 1280 px and sent to `/api/hi3d`, which calls Hi3D v3.0 directly on your Hi3D account (2048quality, texture, no PBR, GLB: about 40 credits). fal.ai's hosted Hi3D is a backup if only `FAL_KEY` is set. The job is saved in the browser, so a reload resumes it instead of paying again. Hi3D's download links last one hour, so the app asks Hi3D for a fresh link each time it loads a saved model.
+- **Set size from the door:** a Hi3D model has no real-world scale. Tap the bottom, then the top, of the front door. The model is scaled so the door is 2.1 m and its bottom sits on the floor level. Until then, the house is assumed to be 5 m tall.
+- **Try another level:** a slider for the pitch ("what does waist-deep look like?").
+
+Set-up:
+
+1. In the Hi3D API Console, create an API key. You get an Access Key and a Secret Key (shown once).
+2. Put `HI3D_ACCESS_KEY=...` and `HI3D_SECRET_KEY=...` in `app/.env.local` for `npm run dev`, and in Vercel's environment for the live app. Set `HI3D_PASSCODE` too before sharing the link, so strangers can't spend your credits.
+3. **Offline booth demo:** generate your best house once, tap **Save .glb**, and put the file at `app/public/models/demo-house.glb`. A **Saved Hi3D house** button then appears, and needs no internet or key.
 
 ## Booth set-up
 

@@ -124,3 +124,6 @@ select, input[type='text'], input:not([type]) {
 .toast { background: #fff; border-radius: 10px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2); border-left: 6px solid var(--bersedia); cursor: pointer; }
 .toast.level-pindah { border-left-color: var(--pindah); }
 .toast pre { margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 0.9rem; }
+
+/* Map / 3D switch above the map column (the 3D styles themselves load with the 3D view). */
+.view-switch { display: flex; gap: 6px; margin-bottom: 8px; }

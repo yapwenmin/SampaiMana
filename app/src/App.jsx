@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import FloodMap from './components/FloodMap.jsx';
 import ForecastCard from './components/ForecastCard.jsx';
 import HouseSetup from './components/HouseSetup.jsx';
 import ProofPanel from './components/ProofPanel.jsx';
 import ReportPanel from './components/ReportPanel.jsx';
 import StreetList from './components/StreetList.jsx';
+
+// three.js is large: load the 3D view only when someone opens it.
+const House3D = lazy(() => import('./components/House3D.jsx'));
 import { LEVEL_RANK, activeReports, alertLevel, houseForecast, nearest, rangeText, spotForecast, timeText } from './lib/forecast.js';
 import { alertMessage } from './lib/text.js';
 import { createStore } from './lib/store.js';
@@ -105,6 +108,7 @@ function Dashboard({ data, store, lang, setLang }) {
   const [pickMode, setPickMode] = useState(false);
   const [toasts, setToasts] = useState([]);
   const [tab, setTab] = useState('rumah');
+  const [view, setView] = useState(() => (new URLSearchParams(location.search).get('view') === '3d' ? '3d' : 'map'));
 
   const step = steps[idx];
   const tRef = useRef(step.t);
@@ -192,8 +196,26 @@ function Dashboard({ data, store, lang, setLang }) {
   const addReport = (r) => store.add({ ...r, source: phone ? 'judge' : 'resident' });
   const appUrl = `${location.origin}${location.pathname}`;
 
-  const map = (
+  const viewSwitch = (
+    <div className="view-switch">
+      <button type="button" className={view === 'map' ? 'chip on' : 'chip'} onClick={() => setView('map')}>
+        🗺 {lang === 'en' ? 'Map' : 'Peta'}
+      </button>
+      <button type="button" className={view === '3d' ? 'chip on' : 'chip'} onClick={() => setView('3d')}>
+        🏠 {lang === 'en' ? 'My house in 3D' : 'Rumah saya 3D'}
+      </button>
+    </div>
+  );
+  const map = view === '3d' ? (
     <div className="map-col">
+      {viewSwitch}
+      <Suspense fallback={<div className="card" style={{ padding: 40, textAlign: "center" }}>{lang === 'en' ? 'Loading 3D…' : 'Memuatkan 3D…'}</div>}>
+        <House3D f={hf} meta={meta} house={house} lang={lang} />
+      </Suspense>
+    </div>
+  ) : (
+    <div className="map-col">
+      {viewSwitch}
       <FloodMap
         meta={meta}
         spotForecasts={spotForecasts}
@@ -228,7 +250,17 @@ function Dashboard({ data, store, lang, setLang }) {
         ))}
       </nav>
       {tab === 'rumah' && (
-        <HouseSetup house={house} meta={meta} pickMode={pickMode} setPickMode={setPickMode} onSave={saveHouse} lang={lang} />
+        <HouseSetup
+          house={house}
+          meta={meta}
+          pickMode={pickMode}
+          setPickMode={(on) => {
+            if (on) setView('map');
+            setPickMode(on);
+          }}
+          onSave={saveHouse}
+          lang={lang}
+        />
       )}
       {tab === 'lapor' && !phone && (
         <>
