@@ -5,6 +5,7 @@ import './styles.css';
 import './dashboard-premium.css';
 import './components-polish.css';
 import './views-polish.css';
+import './theme.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

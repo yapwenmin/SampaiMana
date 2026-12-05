@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import Carousel from './Carousel.jsx';
+import Waterline from './Waterline.jsx';
 import '../landing.css';
 
 // NEW TEXT: all copy below is new and needs review before the pitch.
@@ -90,48 +91,95 @@ const SLIDES = [
   },
 ];
 
+// Body-height marks on the hero's ruler, as a share of the hero's height from the bottom.
+// The water starts just above the ankle and rises past the waist as you scroll.
+const MARKS = [
+  { at: 0.11, ms: 'buku lali', en: 'ankle' },
+  { at: 0.25, ms: 'lutut', en: 'knee' },
+  { at: 0.39, ms: 'pinggang', en: 'waist' },
+  { at: 0.53, ms: 'dada', en: 'chest' },
+];
+const WATER_START = 0.15;
+const WATER_RISE = 0.27;
+
+function useScrollLevel(reduce) {
+  const [level, setLevel] = useState(WATER_START);
+  useEffect(() => {
+    if (reduce) return undefined;
+    const on = () => {
+      const p = Math.min(1, window.scrollY / (window.innerHeight * 0.9));
+      setLevel(WATER_START + WATER_RISE * p);
+    };
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, [reduce]);
+  return level;
+}
+
 export default function Landing({ onStart }) {
   const [lang, setLang] = useState('en');
   const reduce = useReducedMotion();
   const t = COPY[lang];
+  const level = useScrollLevel(reduce);
 
   // Entrance and scroll reveals. With reduced motion, content shows at once.
   const fadeUp = reduce
     ? {}
     : { initial: { opacity: 0, y: 16 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.2 } };
+  const rise = (delay) =>
+    reduce ? {} : { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] } };
 
   return (
     <div className="lp">
-      <header className="lp-nav">
-        <span className="lp-brand">SampaiMana</span>
-        <button
-          type="button"
-          className="lp-lang"
-          onClick={() => setLang(lang === 'en' ? 'ms' : 'en')}
-          aria-label={lang === 'en' ? 'Tukar ke Bahasa Melayu' : 'Switch to English'}
-        >
-          {lang === 'en' ? 'BM' : 'EN'}
-        </button>
-      </header>
+      <section className="lp-hero">
+        <header className="lp-nav">
+          <span className="lp-brand">SampaiMana</span>
+          <button
+            type="button"
+            className="lp-lang"
+            onClick={() => setLang(lang === 'en' ? 'ms' : 'en')}
+            aria-label={lang === 'en' ? 'Tukar ke Bahasa Melayu' : 'Switch to English'}
+          >
+            {lang === 'en' ? 'BM' : 'EN'}
+          </button>
+        </header>
 
-      <main>
-        <section className="lp-hero">
-          <motion.p className="lp-eyebrow" {...fadeUp}>
+        <div className="lp-hero-inner">
+          <motion.p className="lp-eyebrow" {...rise(0.1)}>
             {t.eyebrow}
           </motion.p>
-          <motion.h1 {...fadeUp} transition={{ duration: 0.6, ease: 'easeOut' }}>
-            {t.title}
-          </motion.h1>
-          <motion.p className="lp-lede" {...fadeUp}>
+          <motion.h1 {...rise(0.2)}>{t.title}</motion.h1>
+          <motion.p className="lp-lede" {...rise(0.35)}>
             {t.lede}
           </motion.p>
-          <motion.div className="lp-notice" role="note" {...fadeUp}>
-            {t.sample}
+          <motion.div className="lp-actions" {...rise(0.5)}>
+            <button type="button" className="lp-cta" onClick={onStart}>
+              {t.cta}
+              <span aria-hidden="true">→</span>
+            </button>
           </motion.div>
-          <motion.button type="button" className="lp-cta" onClick={onStart} {...fadeUp}>
-            {t.cta}
-          </motion.button>
-        </section>
+          <motion.p className="lp-notice" role="note" {...rise(0.6)}>
+            {t.sample}
+          </motion.p>
+        </div>
+
+        <div className="lp-ruler" aria-hidden="true">
+          {MARKS.map((m) => (
+            <span
+              key={m.en}
+              className={level >= m.at ? 'lp-mark under' : 'lp-mark'}
+              style={{ bottom: `${m.at * 100}%` }}
+            >
+              {m[lang]}
+            </span>
+          ))}
+        </div>
+
+        <Waterline tone="dark" level={level} height="100%" className="lp-water" />
+      </section>
+
+      <main>
 
         <motion.div className="lp-carousel" {...fadeUp}>
           <Carousel slides={SLIDES} lang={lang} labels={{ region: t.carouselRegion, ...t.carouselLabels }} />

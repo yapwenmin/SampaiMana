@@ -1,0 +1,278 @@
+/*
+ * "Still water" theme. Loaded last in main.jsx, on top of styles.css and the premium layers.
+ * Minimal and calm: one serif for headlines, one sans for everything else, hairlines instead
+ * of heavy shadows, one blue. Alert colours (pantau / bersedia / pindah) keep their meaning.
+ * The moving water at the bottom of the screen is components/Waterline.jsx.
+ */
+
+:root {
+  --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ink: #0e1a23;
+  --muted: #64717b;
+  --bg: #f4f5f2;
+  --card: #ffffff;
+  --line: #e3e5e0;
+  --brand: #0e2a3d;
+  --brand-2: #2f80c4;
+  --water: #2f80c4;
+  --shadow: 0 1px 0 rgba(14, 26, 35, 0.03), 0 12px 32px -18px rgba(14, 42, 61, 0.18);
+  --radius: 18px;
+  font-family: var(--sans);
+  color: var(--ink);
+}
+
+body {
+  background: var(--bg);
+  font-family: var(--sans);
+}
+
+/* Water sits behind everything at the bottom; content floats above it. */
+.app {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 12vh;
+}
+.app-water {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ---------- Header: no bar, just the name ---------- */
+.top {
+  padding: 18px 4px 10px;
+  margin-bottom: 8px;
+  color: var(--ink);
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+.top h1 {
+  color: var(--brand);
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.9rem;
+  letter-spacing: 0;
+}
+.tagline,
+.top .muted {
+  color: var(--muted);
+}
+.top button.secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+}
+
+/* Sample-data banner: still clear, less loud. */
+.banner {
+  background: transparent;
+  border: 0;
+  border-left: 2px solid #d9a441;
+  border-radius: 0;
+  padding: 2px 0 2px 12px;
+  color: #6a5225;
+  font-weight: 500;
+  font-size: 0.84rem;
+}
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.card h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.35rem;
+  letter-spacing: 0;
+}
+
+/* ---------- Replay bar ---------- */
+.replay {
+  padding: 12px 18px;
+}
+.replay > button:first-child {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  box-shadow: none;
+}
+.replay input[type='range'] {
+  accent-color: var(--water);
+}
+.replay .clock strong,
+.clock strong {
+  font-family: var(--sans);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.chip {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 999px;
+  box-shadow: none;
+}
+.chip.on {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+/* ---------- Forecast: the headline is the product ---------- */
+.forecast {
+  border-left-width: 3px;
+  padding: 22px 24px;
+}
+.forecast .big {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+  line-height: 1.18;
+  letter-spacing: -0.005em;
+}
+.forecast .big strong {
+  font-weight: 400;
+  color: var(--brand);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--water) 45%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.forecast.level-pindah .big strong {
+  color: #8f1720;
+  text-decoration-color: rgba(193, 18, 31, 0.35);
+}
+.forecast h2 {
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.level-badge {
+  border-radius: 999px;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  padding: 4px 12px;
+}
+.forecast .actions {
+  background: transparent;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 14px 0 0 20px;
+}
+.forecast .note {
+  border-radius: 0;
+  background: transparent;
+  border-left: 2px solid #d9a441;
+}
+
+/* ---------- Tabs: underline, not boxes ---------- */
+.tabs {
+  gap: 22px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  margin-bottom: 14px;
+}
+.tab,
+.tab.on {
+  flex: 0 0 auto;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 0;
+  padding: 10px 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  box-shadow: none;
+}
+.tab.on {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+/* ---------- Report buttons with the body figure ---------- */
+.report-buttons button {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: none;
+  font-weight: 500;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+.report-buttons button:hover {
+  border-color: var(--water);
+  transform: translateY(-1px);
+  background: #fff;
+}
+.report-buttons button:active {
+  transform: translateY(0);
+  background: color-mix(in srgb, var(--water) 8%, #fff);
+}
+.report-buttons .icon {
+  color: var(--ink);
+  line-height: 0;
+}
+
+/* ---------- Primary buttons ---------- */
+button {
+  border-radius: 999px;
+}
+button:not(.chip):not(.tab):not(.secondary):not(.cs-arrow):not(.cs-dot):not(.report-buttons button) {
+  font-weight: 500;
+}
+
+/* ---------- Map and legend ---------- */
+.map {
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+.legend {
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(6px);
+  border-radius: 999px;
+  padding: 6px 12px;
+  width: fit-content;
+}
+
+/* ---------- Tables ---------- */
+.streets thead th {
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- Toast: like a message, not a panel ---------- */
+.toast {
+  border-radius: 16px;
+  border-left-width: 3px;
+  box-shadow: 0 18px 48px -20px rgba(14, 42, 61, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-buttons button {
+    transition: none;
+  }
+}

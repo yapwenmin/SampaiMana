@@ -5,6 +5,11 @@ import HouseSetup from './components/HouseSetup.jsx';
 import ProofPanel from './components/ProofPanel.jsx';
 import ReportPanel from './components/ReportPanel.jsx';
 import StreetList from './components/StreetList.jsx';
+import Waterline from './components/Waterline.jsx';
+
+// Water at the bottom of the screen rises with the house's alert level, so the whole
+// interface "feels" the forecast. Share of the water canvas's height.
+const WATER_LEVEL = { pantau: 0.14, bersedia: 0.3, pindah: 0.52 };
 
 // three.js is large: load the 3D view only when someone opens it.
 const House3D = lazy(() => import('./components/House3D.jsx'));
@@ -281,7 +286,8 @@ function Dashboard({ data, store, lang, setLang }) {
   );
 
   return (
-    <div className={phone ? 'app phone' : 'app'}>
+    <div className={phone ? 'app phone' : 'app'} data-level={level}>
+      <Waterline level={WATER_LEVEL[level]} className="app-water" height="34vh" />
       <Header lang={lang} setLang={setLang}>
         <span className="muted small">
           {store.mode === 'supabase' ? '● live' : lang === 'en' ? '○ offline' : '○ luar talian'}

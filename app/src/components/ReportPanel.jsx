@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { nearest } from '../lib/forecast.js';
+import BodyLevel from './BodyLevel.jsx';
 
 const REPORT_BANDS = ['buku_lali', 'lutut', 'pinggang', 'dada'];
-const ICONS = { buku_lali: '🦶', lutut: '🦵', pinggang: '🩳', dada: '👕' };
 
 /** One-tap neighbour report: "Air sampai buku lali / lutut / pinggang / dada". */
 export default function ReportPanel({ meta, onReport, lang, big = false }) {
@@ -58,7 +58,9 @@ export default function ReportPanel({ meta, onReport, lang, big = false }) {
           const b = meta.bands.find((x) => x.key === k);
           return (
             <button type="button" key={k} onClick={() => send(k)}>
-              <span className="icon">{ICONS[k]}</span>
+              <span className="icon">
+                <BodyLevel band={k} size={big ? 58 : 48} />
+              </span>
               {lang === 'en' ? b.en : b.ms.replace('Paras ', '')}
             </button>
           );
